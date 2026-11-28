@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'JahanNama_v1.6.1_Source_FullName.zip'
+      - 'JahanNama_v1.6.2_Source_Fixed.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -22,10 +22,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: استخراج فایل ZIP
+      - name: استخراج سورس جدید
         run: |
           mkdir source
-          unzip -q JahanNama_v1.6.1_Source_FullName.zip -d source
+          unzip -q JahanNama_v1.6.2_Source_Fixed.zip -d source
 
       - name: آماده‌سازی Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -35,11 +35,13 @@ jobs:
       - name: ساخت APK
         run: |
           PROJECT_DIR=$(dirname "$(find source -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          test -n "$PROJECT_DIR"
           cd "$PROJECT_DIR"
           gradle assembleDebug
 
-      - name: ذخیره فایل APK
+      - name: ذخیره APK
         uses: actions/upload-artifact@v4
         with:
-          name: JahanNama-APK
+          name: JahanNama-APK-1.6.2
           path: source/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
