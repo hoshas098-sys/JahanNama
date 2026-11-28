@@ -1,0 +1,45 @@
+
+name: Build JahanNama APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JahanNama_v1.6.1_Source_FullName.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: دریافت سورس
+        uses: actions/checkout@v4
+
+      - name: نصب جاوا
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: استخراج فایل ZIP
+        run: |
+          mkdir source
+          unzip -q JahanNama_v1.6.1_Source_FullName.zip -d source
+
+      - name: آماده‌سازی Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: ساخت APK
+        run: |
+          cd source
+          gradle assembleDebug
+
+      - name: دریافت فایل APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JahanNama-APK
+          path: source/app/build/outputs/apk/debug/*.apk
+
